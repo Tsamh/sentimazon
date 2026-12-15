@@ -1,0 +1,16 @@
+# Configuration du pipeline. Les variables d'environnement (fichier .env) priment.
+
+# Catégories du jeu Amazon Reviews 2023, orthographiées comme dans les noms de fichiers
+categories:
+  - All_Beauty
+
+# Nombre maximal d'avis conservés par catégorie (0 = tous) : utile pour un essai rapide
+max_avis: 0
+
+source:
+  url_avis: https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw/review_categories/{categorie}.jsonl.gz
+  url_produits: https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw/meta_categories/meta_{categorie}.jsonl.gz
+
+# gs://<bucket> ou dossier local
+lac: data/lac
+dossier_tampon: data/tampon
