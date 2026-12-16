@@ -1,2 +1,3 @@
 -r requirements.txt
 pytest>=8
+fakesnow>=0.11
