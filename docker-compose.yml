@@ -1,0 +1,32 @@
+# Airflow en mode autonome (ordonnanceur, API et interface dans un conteneur), avec Spark local.
+# Usage local uniquement : l'interface n'a pas de mot de passe et n'est ouverte que sur la machine hôte.
+services:
+  airflow:
+    build: .
+    command: standalone
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-4g}
+    volumes:
+      - airflow-home:/opt/airflow
+      - ./dags:/opt/airflow/dags:ro
+      - donnees:/opt/sentimazon/data
+      - ./rapports:/opt/sentimazon/rapports
+      # Lac Google Cloud Storage : monter aussi la clé du compte de service
+      # - ./cle-gcp.json:/opt/sentimazon/cle-gcp.json:ro
+    ports: ["127.0.0.1:8080:8080"]
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+
+volumes:
+  airflow-home:
+  donnees:
