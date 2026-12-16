@@ -12,3 +12,4 @@ metastore_db/
 derby.log
 credentials*.json
 cle-gcp*.json
+rapports/

@@ -56,7 +56,7 @@ def test_sentiment_et_accord(spark):
 def test_fiches_prix_et_unicite(spark):
     brut = spark.createDataFrame([
         ("P1", None, "Savon", 4.0, 10, "from 1,299.50", "Baobab", []), ("P1", None, "Savon (ancien)", 4.0, 2, "3", "Baobab", []),
-        ("P2", None, "Huile", 4.0, 1, "—", None, []), ("P3", None, "Crème", 4.0, 1, None, None, None)], t.SCHEMA_PRODUITS)
+        ("P2", None, "Huile", 4.0, 1, "indisponible", None, []), ("P3", None, "Crème", 4.0, 1, None, None, None)], t.SCHEMA_PRODUITS)
     fiches = {l["produit_id"]: (l["produit"], l["prix"]) for l in t.fiches_produits(brut).collect()}
     assert fiches == {"P1": ("Savon", 1299.5), "P2": ("Huile", None), "P3": ("Crème", None)}
 
