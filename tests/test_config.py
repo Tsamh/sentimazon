@@ -20,3 +20,10 @@ def test_configuration_livree_valide():
 def test_valeurs_refusees(tmp_path, env):
     with pytest.raises(ConfigError):
         charger_config(tmp_path / "absent.yml", env=env)
+
+
+def test_seuil_refuse(tmp_path):
+    f = tmp_path / "c.yml"
+    f.write_text("seuil_polarite: 2", encoding="utf-8")
+    with pytest.raises(ConfigError, match="seuil"):
+        charger_config(f, env={})

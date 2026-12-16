@@ -28,6 +28,9 @@ class Config:
     url_produits: str = _BASE + "/meta_categories/meta_{categorie}.jsonl.gz"
     lac: str = "data/lac"
     dossier_tampon: Path = Path("data/tampon")
+    seuil_polarite: float = 0.1
+    entrepot: str = "data/sentimazon.duckdb"
+    dossier_rapports: Path = Path("rapports")
 
 
 def charger_config(chemin: str | Path | None = None, env: dict | None = None) -> Config:
@@ -56,11 +59,20 @@ def charger_config(chemin: str | Path | None = None, env: dict | None = None) ->
         raise ConfigError(f"max_avis doit être un entier : {valeur!r}") from exc
     if max_avis < 0:
         raise ConfigError("max_avis doit être positif ou nul")
+    try:
+        seuil = float(brut.get("seuil_polarite", defaut.seuil_polarite))
+    except (TypeError, ValueError) as exc:
+        raise ConfigError("seuil_polarite doit être un nombre") from exc
+    if not 0 <= seuil < 1:
+        raise ConfigError("seuil_polarite doit être compris entre 0 et 1")
     return Config(
         categories=list(categories),
         max_avis=max_avis,
         url_avis=source.get("url_avis") or defaut.url_avis,
         url_produits=source.get("url_produits") or defaut.url_produits,
         lac=env.get("LAC") or brut.get("lac") or defaut.lac,
-        dossier_tampon=Path(brut.get("dossier_tampon") or defaut.dossier_tampon),
+        dossier_tampon=Path(env.get("DOSSIER_TAMPON") or brut.get("dossier_tampon") or defaut.dossier_tampon),
+        seuil_polarite=seuil,
+        entrepot=env.get("ENTREPOT") or brut.get("entrepot") or defaut.entrepot,
+        dossier_rapports=Path(env.get("DOSSIER_RAPPORTS") or brut.get("dossier_rapports") or defaut.dossier_rapports),
     )

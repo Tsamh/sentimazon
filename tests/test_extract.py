@@ -7,7 +7,7 @@ import requests
 
 from sentimazon import demo, extract
 from sentimazon.config import Config
-from sentimazon.stockage import LacGCS, LacLocal, ouvrir_lac
+from sentimazon.stockage import LacGCS, LacLocal, ouvrir_lac, remplacer_dossier
 
 
 def _gz(chemin, lignes):
@@ -108,9 +108,24 @@ def test_lac_gcs(tmp_path):
         def upload_from_filename(self, nom):
             objets[self.cle] = open(nom, "rb").read()
 
+        def download_to_filename(self, nom):
+            with open(nom, "wb") as f:
+                f.write(objets[self.cle])
+
+        def delete(self):
+            del objets[self.cle]
+
+        name = property(lambda self: self.cle)
+
+    class Bucket:
+        blob = staticmethod(Blob)
+
+        def list_blobs(self, prefix):
+            return [Blob(c) for c in objets if c.startswith(prefix)]
+
     class Client:
         def bucket(self, nom):
-            return type("Bucket", (), {"blob": staticmethod(Blob)})()
+            return Bucket()
 
     f = tmp_path / "f"
     f.write_bytes(b"x")
@@ -118,3 +133,9 @@ def test_lac_gcs(tmp_path):
     assert isinstance(lac, LacGCS) and not lac.existe("a/b")
     assert lac.deposer(f, "a/b") == "gs://mon-lac/a/b"
     assert lac.existe("a/b") and objets == {"a/b": b"x"}
+    objets["a/b/vieux.parquet"] = objets["ab/c"] = b"y"
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "part-0.parquet").write_bytes(b"neuf")
+    assert remplacer_dossier(lac, tmp_path / "src", "a/b") == lac.lister("a/b") == ["a/b/partie-0000.parquet"]
+    assert "ab/c" in objets  # un préfixe voisin n'est pas touché
+    assert lac.recuperer("a/b/partie-0000.parquet", tmp_path / "x" / "y").read_bytes() == b"neuf"

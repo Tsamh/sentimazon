@@ -14,3 +14,10 @@ source:
 # gs://<bucket> ou dossier local
 lac: data/lac
 dossier_tampon: data/tampon
+
+# Un avis est positif au-dessus de ce seuil de polarité, négatif en dessous de son opposé, neutre entre les deux
+seuil_polarite: 0.1
+
+# Fichier DuckDB, ou "snowflake" (connexion décrite par les variables SNOWFLAKE_* du fichier .env)
+entrepot: data/sentimazon.duckdb
+dossier_rapports: rapports
